@@ -1,0 +1,9 @@
+services:
+  split:
+    container_name: split
+    build: .
+    restart: unless-stopped
+    ports:
+      - 8080:8080
+    volumes:
+      - ./split:/split
