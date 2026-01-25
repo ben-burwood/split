@@ -3,18 +3,34 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"split/internal/person"
 	"split/internal/store"
 	"split/internal/transaction"
+	"strings"
 )
 
 // ListAllPersons handles GET /persons
 func ListAllPersons(w http.ResponseWriter, r *http.Request) {
-	persons, err := store.ListAllPersons()
-	if err != nil {
-		http.Error(w, "Failed to load persons", http.StatusInternalServerError)
+	rawPersons := os.Getenv("SPLIT_PERSONS")
+	if rawPersons == "" {
+		http.Error(w, "Failed to load Persons from Environment", http.StatusInternalServerError)
 		return
 	}
+
+	personEntries := strings.Split(rawPersons, ",")
+	var persons []person.Person
+	for _, entry := range personEntries {
+		parts := strings.SplitN(entry, ":", 2)
+		if len(parts) != 2 {
+			continue // skip malformed entries
+		}
+		persons = append(persons, person.Person{
+			Slug: person.PersonSlug(parts[0]),
+			Name: parts[1],
+		})
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(persons)
 }
