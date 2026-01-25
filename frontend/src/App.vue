@@ -12,6 +12,16 @@
                 </select>
             </div>
 
+            <!-- Transaction List -->
+            <div class="flex flex-col w-full mt-5">
+                <TransactionItem
+                    v-for="transaction in transactions"
+                    :key="transaction.uuid"
+                    :transaction="transaction"
+                    :currentPerson="selectedPerson"
+                />
+            </div>
+
             <!-- Error Toast -->
             <div v-if="errorMessage" role="alert" class="alert alert-error fixed bottom-10">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
@@ -30,6 +40,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
+import TransactionItem from "@/components/Transaction.vue";
+import { Transaction } from "@/utils/Transaction";
 import { Person } from "@/utils/Person";
 import ThemeSwitcher from "@/components/ThemeSwitcher.vue";
 import { SERVER_URL } from "@/main";
@@ -56,3 +68,15 @@ async function fetchPersons() {
     }
 }
 onMounted(fetchPersons);
+
+const transactions = ref<Transaction[]>([]);
+async function fetchTransactions() {
+    try {
+        const res = await fetch(`${SERVER_URL}/transactions`);
+        transactions.value = await res.json();
+    } catch (error) {
+        errorMessage.value = `Error: Fetching Transactions : ${error.message}`;
+    }
+}
+onMounted(fetchTransactions);
+
