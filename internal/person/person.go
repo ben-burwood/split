@@ -3,6 +3,6 @@ package person
 type PersonSlug string
 
 type Person struct {
-	Slug PersonSlug
-	Name string
+	Slug PersonSlug `json:"slug"`
+	Name string     `json:"name"`
 }

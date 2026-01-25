@@ -4,7 +4,55 @@
 
         <div class="flex flex-col items-center justify-center p-5 w-full max-w-lg mx-auto">
             <h1 class="text-4xl font-bold">Split</h1>
+
+            <div class="absolute top-4 left-4">
+                <select class="select select-ghost text-xl" v-model="selectedPerson">
+                    <option disabled selected>Select Person</option>
+                    <option v-for="person in persons" :key="person.id" :value="person">{{ person.name }}</option>
+                </select>
+            </div>
+
+            <!-- Error Toast -->
+            <div v-if="errorMessage" role="alert" class="alert alert-error fixed bottom-10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                </svg>
+                {{ errorMessage }}
+            </div>
         </div>
     </div>
 </template>
 
+<script setup lang="ts">
+import { ref, computed, onMounted, watch } from "vue";
+import { Person } from "@/utils/Person";
+import ThemeSwitcher from "@/components/ThemeSwitcher.vue";
+import { SERVER_URL } from "@/main";
+
+const errorMessage = ref("");
+// clear error after 5 seconds
+watch(errorMessage, (newError) => {
+    if (newError) {
+        setTimeout(() => {
+            errorMessage.value = "";
+        }, 5000);
+    }
+});
+
+const persons = ref<Person[]>([]);
+const selectedPerson = ref<Person | null>(null);
+async function fetchPersons() {
+    try {
+        const res = await fetch(`${SERVER_URL}/persons`);
+        persons.value = await res.json();
+        selectedPerson.value = persons.value[0];
+    } catch (error) {
+        errorMessage.value = `Error: Fetching Persons : ${error.message}`;
+    }
+}
+onMounted(fetchPersons);
