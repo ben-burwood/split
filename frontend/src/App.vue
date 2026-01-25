@@ -31,15 +31,19 @@
                 </form>
             </dialog>
 
-            <div class="absolute top-4 left-4">
+            <div v-if="persons.length > 0" class="absolute top-4 left-4">
                 <select class="select select-ghost text-xl" v-model="selectedPerson">
                     <option disabled selected>Select Person</option>
                     <option v-for="person in persons" :key="person.id" :value="person">{{ person.name }}</option>
                 </select>
             </div>
+            <div v-if="selectedPerson && owedAmount" class="mt-5 text-xl">
+                {{ owedAmount > 0 ? "You are owed:" : "You owe:" }}
+                <span :class="owedAmount > 0 ? 'text-green-500' : 'text-red-500'">£{{ Math.abs(owedAmount) }}</span>
+            </div>
 
             <!-- Transaction List -->
-            <div class="flex flex-col w-full mt-5">
+            <div v-if="selectedPerson" class="flex flex-col w-full mt-5 gap-2">
                 <TransactionItem
                     v-for="transaction in transactions"
                     :key="transaction.uuid"
@@ -68,7 +72,7 @@
 import { ref, computed, onMounted, watch } from "vue";
 import AddTransaction from "@/components/AddTransaction.vue";
 import TransactionItem from "@/components/Transaction.vue";
-import { Transaction } from "@/utils/Transaction";
+import { Transaction, calculateAmountDue } from "@/utils/Transaction";
 import { Person } from "@/utils/Person";
 import ThemeSwitcher from "@/components/ThemeSwitcher.vue";
 import { SERVER_URL } from "@/main";
@@ -114,3 +118,18 @@ function transactionAdded() {
     fetchTransactions();
 }
 
+const owedAmount = computed(() => {
+    if (!selectedPerson.value) return null;
+
+    let borrowedAmount = 0;
+    let lentAmount = 0;
+    transactions.value.forEach((transaction) => {
+        if (transaction.payer === selectedPerson.value.slug) {
+            borrowedAmount += calculateAmountDue(transaction);
+        } else {
+            lentAmount += calculateAmountDue(transaction);
+        }
+    });
+    return borrowedAmount - lentAmount;
+});
+</script>

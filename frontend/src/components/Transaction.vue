@@ -1,5 +1,5 @@
 <template>
-    <div class="card bg-primary/15 shadow-lg">
+    <div class="card bg-base-100 shadow-lg border">
         <div class="card-body">
             <div class="flex justify-between items-center">
                 <div class="flex flex-col gap-2">
@@ -10,7 +10,7 @@
                 </div>
                 <div class="flex flex-col items-end" :class="borrowed ? 'text-red-500' : 'text-green-500'">
                     <span>{{ borrowed ? "borrowed" : "lent" }}</span>
-                    <span class="text-xl">£{{ splitAmount }}</span>
+                    <span class="text-xl">£{{ amountDue }}</span>
                 </div>
             </div>
         </div>
@@ -20,17 +20,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { Person } from "@/utils/person";
-import { Transaction, formatMonthDay } from "@/utils/transaction";
+import { Transaction, formatMonthDay, calculateAmountDue } from "@/utils/transaction";
 
 const props = defineProps<{
     currentPerson: Person;
     transaction: Transaction;
 }>();
 
-const borrowed = computed(() => {
-    return props.transaction.payer !== props.currentPerson.slug;
-});
-const splitAmount = computed(() => {
-    return props.transaction.amount * (props.transaction.split / 100);
-});
+const borrowed = computed(() => props.transaction.payer !== props.currentPerson.slug);
+const amountDue = computed(() => calculateAmountDue(props.transaction));
 </script>

@@ -15,7 +15,7 @@
             <option v-for="person in persons" :key="person.slug" :value="person.slug">{{ person.name }}</option>
         </select>
 
-        <label class="label mt-5">Percentage Split (Payer Pays)</label>
+        <label class="label mt-5">Percentage Split (Owed)</label>
         <label class="label"
             >%
             <div class="flex w-full items-center gap-2">
