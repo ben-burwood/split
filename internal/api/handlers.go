@@ -33,17 +33,17 @@ func ListAllTransactions(w http.ResponseWriter, r *http.Request) {
 // CreateTransaction handles POST /transactions/create
 func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Name   string        `json:"name"`
-		Amount float32       `json:"amount"`
-		Split  int           `json:"split"`
-		Payer  person.Person `json:"payer"`
+		Name      string            `json:"name"`
+		Amount    float32           `json:"amount"`
+		Split     int               `json:"split"`
+		PayerSlug person.PersonSlug `json:"payer"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
-	newTransaction := transaction.NewTransaction(req.Name, req.Amount, req.Split, req.Payer.Slug)
+	newTransaction := transaction.NewTransaction(req.Name, req.Amount, req.Split, req.PayerSlug)
 	_, err := store.CreateTransaction(*newTransaction)
 	if err != nil {
 		http.Error(w, "Failed to create transaction", http.StatusInternalServerError)

@@ -5,6 +5,32 @@
         <div class="flex flex-col items-center justify-center p-5 w-full max-w-lg mx-auto">
             <h1 class="text-4xl font-bold">Split</h1>
 
+            <!-- Add new Transaction -->
+            <div class="fab">
+                <button class="btn btn-lg btn-circle btn-accent" onclick="add_transaction_modal.showModal()">
+                    <svg
+                        aria-label="New"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="size-6"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                </button>
+            </div>
+            <dialog ref="transactionModal" id="add_transaction_modal" class="modal">
+                <div class="modal-box">
+                    <h3 class="text-lg font-bold">Add a new Transaction</h3>
+                    <AddTransaction :persons="persons" @added="transactionAdded" />
+                </div>
+                <form method="dialog" class="modal-backdrop">
+                    <button>close</button>
+                </form>
+            </dialog>
+
             <div class="absolute top-4 left-4">
                 <select class="select select-ghost text-xl" v-model="selectedPerson">
                     <option disabled selected>Select Person</option>
@@ -40,6 +66,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
+import AddTransaction from "@/components/AddTransaction.vue";
 import TransactionItem from "@/components/Transaction.vue";
 import { Transaction } from "@/utils/Transaction";
 import { Person } from "@/utils/Person";
@@ -79,4 +106,11 @@ async function fetchTransactions() {
     }
 }
 onMounted(fetchTransactions);
+
+const transactionModal = ref<HTMLDialogElement | null>(null);
+
+function transactionAdded() {
+    transactionModal.value?.close();
+    fetchTransactions();
+}
 
