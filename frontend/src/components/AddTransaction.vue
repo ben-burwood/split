@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { SERVER_URL } from "@/main";
-import { Person } from "@/utils/Person";
+import type { Person } from "@/utils/person";
 
 const name = ref("");
 const amount = ref<number | null>(null);

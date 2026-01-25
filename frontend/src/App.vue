@@ -72,8 +72,9 @@
 import { ref, computed, onMounted, watch } from "vue";
 import AddTransaction from "@/components/AddTransaction.vue";
 import TransactionItem from "@/components/Transaction.vue";
-import { Transaction, calculateAmountDue } from "@/utils/Transaction";
-import { Person } from "@/utils/Person";
+import { calculateAmountDue } from "@/utils/transaction";
+import type { Transaction } from "@/utils/transaction";
+import type { Person } from "@/utils/person";
 import ThemeSwitcher from "@/components/ThemeSwitcher.vue";
 import { SERVER_URL } from "@/main";
 

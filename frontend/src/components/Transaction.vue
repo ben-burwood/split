@@ -19,8 +19,9 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { Person } from "@/utils/person";
-import { Transaction, formatMonthDay, calculateAmountDue } from "@/utils/transaction";
+import type { Person } from "@/utils/person";
+import type { Transaction } from "@/utils/transaction";
+import { formatMonthDay, calculateAmountDue } from "@/utils/transaction";
 
 const props = defineProps<{
     currentPerson: Person;
