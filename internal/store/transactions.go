@@ -9,7 +9,7 @@ import (
 
 const AllGroceryStoreFile = "store/transactions.json"
 
-var allMu sync.Mutex
+var allTransactionsMu sync.Mutex
 
 // loadAllTransactions reads the transactions from the JSON file
 func loadAllTransactions() ([]transaction.Transaction, error) {
@@ -48,16 +48,16 @@ func saveAllTransactions(transactions []transaction.Transaction) error {
 }
 
 // ListAll returns all transactions.
-func ListAll() ([]transaction.Transaction, error) {
-	allMu.Lock()
-	defer allMu.Unlock()
+func ListAllTransactions() ([]transaction.Transaction, error) {
+	allTransactionsMu.Lock()
+	defer allTransactionsMu.Unlock()
 	return loadAllTransactions()
 }
 
 // Create adds a new transaction with the given name.
-func Create(newTransaction transaction.Transaction) (*transaction.Transaction, error) {
-	allMu.Lock()
-	defer allMu.Unlock()
+func CreateTransaction(newTransaction transaction.Transaction) (*transaction.Transaction, error) {
+	allTransactionsMu.Lock()
+	defer allTransactionsMu.Unlock()
 
 	transactions, err := loadAllTransactions()
 	if err != nil {
@@ -73,9 +73,9 @@ func Create(newTransaction transaction.Transaction) (*transaction.Transaction, e
 }
 
 // Delete removes a transaction with the given ID.
-func Delete(uuid transaction.TransactionUUID) error {
-	allMu.Lock()
-	defer allMu.Unlock()
+func DeleteTransaction(uuid transaction.TransactionUUID) error {
+	allTransactionsMu.Lock()
+	defer allTransactionsMu.Unlock()
 
 	transactions, err := loadAllTransactions()
 	if err != nil {

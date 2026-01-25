@@ -7,6 +7,7 @@ import (
 
 func main() {
 	webMux := http.NewServeMux()
+	webMux.HandleFunc("GET /persons", api.ListAllPersons)
 	webMux.HandleFunc("GET /transactions", api.ListAllTransactions)
 	webMux.HandleFunc("POST /transactions/create", api.CreateTransaction)
 	webMux.HandleFunc("PUT /transactions/{uuid}/delete", api.DeleteTransaction)
