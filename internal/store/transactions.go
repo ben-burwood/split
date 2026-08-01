@@ -1,96 +1,52 @@
 package store
 
 import (
-	"encoding/json"
-	"os"
+	"context"
 	"split/internal/transaction"
-	"sync"
 )
 
-const AllGroceryStoreFile = "store/transactions.json"
-
-var allTransactionsMu sync.Mutex
-
-// loadAllTransactions reads the transactions from the JSON file
-func loadAllTransactions() ([]transaction.Transaction, error) {
-	file, err := os.Open(AllGroceryStoreFile)
+// ListAllTransactions returns all transactions, newest first.
+func ListAllTransactions(ctx context.Context) ([]transaction.Transaction, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT uuid, created_at, name, amount, split, payer
+		FROM transactions
+		ORDER BY created_at DESC`)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return []transaction.Transaction{}, nil // treat as empty list if file doesn't exist
+		return nil, err
+	}
+	defer rows.Close()
+
+	transactions := []transaction.Transaction{}
+	for rows.Next() {
+		var t transaction.Transaction
+		if err := rows.Scan(&t.UUID, &t.CreatedAt, &t.Name, &t.Amount, &t.Split, &t.Payer); err != nil {
+			return nil, err
 		}
-		return nil, err
+		transactions = append(transactions, t)
 	}
-	defer file.Close()
-
-	var transactions []transaction.Transaction
-	decoder := json.NewDecoder(file)
-	if err := decoder.Decode(&transactions); err != nil && err.Error() != "EOF" {
-		return nil, err
-	}
-	return transactions, nil
+	return transactions, rows.Err()
 }
 
-// saveAllTransactions writes the transactions to the JSON file
-func saveAllTransactions(transactions []transaction.Transaction) error {
-	if err := os.MkdirAll("store", os.ModePerm); err != nil {
-		return err
-	}
-
-	file, err := os.Create(AllGroceryStoreFile)
+// CreateTransaction inserts a new transaction.
+func CreateTransaction(ctx context.Context, newTransaction transaction.Transaction) (*transaction.Transaction, error) {
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO transactions (uuid, created_at, name, amount, split, payer)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		newTransaction.UUID,
+		newTransaction.CreatedAt,
+		newTransaction.Name,
+		newTransaction.Amount,
+		newTransaction.Split,
+		newTransaction.Payer,
+	)
 	if err != nil {
-		return err
-	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	encoder.SetIndent("", "  ")
-	return encoder.Encode(transactions)
-}
-
-// ListAll returns all transactions.
-func ListAllTransactions() ([]transaction.Transaction, error) {
-	allTransactionsMu.Lock()
-	defer allTransactionsMu.Unlock()
-	return loadAllTransactions()
-}
-
-// Create adds a new transaction with the given name.
-func CreateTransaction(newTransaction transaction.Transaction) (*transaction.Transaction, error) {
-	allTransactionsMu.Lock()
-	defer allTransactionsMu.Unlock()
-
-	transactions, err := loadAllTransactions()
-	if err != nil {
-		return nil, err
-	}
-
-	transactions = append(transactions, newTransaction)
-
-	if err := saveAllTransactions(transactions); err != nil {
 		return nil, err
 	}
 	return &newTransaction, nil
 }
 
-// Delete removes a transaction with the given ID.
-func DeleteTransaction(uuid transaction.TransactionUUID) error {
-	allTransactionsMu.Lock()
-	defer allTransactionsMu.Unlock()
-
-	transactions, err := loadAllTransactions()
-	if err != nil {
-		return err
-	}
-
-	for i, t := range transactions {
-		if t.UUID == uuid {
-			transactions = append(transactions[:i], transactions[i+1:]...)
-			break
-		}
-	}
-
-	if err := saveAllTransactions(transactions); err != nil {
-		return err
-	}
-	return nil
+// DeleteTransaction removes the transaction with the given UUID.
+func DeleteTransaction(ctx context.Context, uuid transaction.TransactionUUID) error {
+	_, err := db.ExecContext(ctx, `DELETE FROM transactions WHERE uuid = ?`, uuid)
+	return err
 }

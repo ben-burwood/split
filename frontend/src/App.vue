@@ -31,12 +31,22 @@
                 </form>
             </dialog>
 
-            <div v-if="persons.length > 0" class="absolute top-4 left-4">
-                <select class="select select-ghost text-xl" v-model="selectedPerson">
+            <div class="absolute top-4 left-4 flex items-center gap-2">
+                <select v-if="persons.length > 0" class="select select-ghost text-xl" v-model="selectedPerson">
                     <option disabled selected>Select Person</option>
-                    <option v-for="person in persons" :key="person.id" :value="person">{{ person.name }}</option>
+                    <option v-for="person in persons" :key="person.slug" :value="person">{{ person.name }}</option>
                 </select>
+                <button class="btn btn-ghost btn-sm" onclick="manage_persons_modal.showModal()">Manage People</button>
             </div>
+            <dialog id="manage_persons_modal" class="modal">
+                <div class="modal-box">
+                    <h3 class="text-lg font-bold">Manage People</h3>
+                    <ManagePersons :persons="persons" @updated="fetchPersons" />
+                </div>
+                <form method="dialog" class="modal-backdrop">
+                    <button>close</button>
+                </form>
+            </dialog>
             <div v-if="selectedPerson && owedAmount" class="mt-5 text-xl">
                 {{ owedAmount > 0 ? "You are owed:" : "You owe:" }}
                 <span :class="owedAmount > 0 ? 'text-green-500' : 'text-red-500'">£{{ Math.abs(owedAmount) }}</span>
@@ -71,6 +81,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import AddTransaction from "@/components/AddTransaction.vue";
+import ManagePersons from "@/components/ManagePersons.vue";
 import TransactionItem from "@/components/Transaction.vue";
 import { calculateAmountDue } from "@/utils/transaction";
 import type { Transaction } from "@/utils/transaction";

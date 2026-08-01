@@ -1,1 +1,3 @@
-store/transactions.json
+store/*.db
+store/*.db-wal
+store/*.db-shm
